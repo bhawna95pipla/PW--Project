@@ -7,17 +7,13 @@ input : {
     searchInput : "[id*='search-input']"
 },
 
-productSuggestions : {
+list : {
   suggestions : "li[class*='categories']"
 },
 
 buttons : {
     clearButton : "i[class*='clear']"
 },
-
-navigation : {
-    backToShop : "[class*='backToShop']"
-}
 
 };
 
@@ -28,25 +24,16 @@ class SearchPage{
         this.page= page;
     }
 
-    async openWebsite() {
 
-    this.page.once('dialog', async dialog=> {
-    await expect(dialog.message()).toContain("LANDS' END");
-    await dialog.accept();
-});
-    await this.page.goto("https://www.landsend.com/");
-    await this.page.click(locators.navigation.backToShop);
-    }
-
-
-    async searchProduct() {
+    async searchProduct(placeholder, keyword) {
 
         const searchInput = this.page.locator(locators.input.searchInput);
-        await expect(searchInput).toHaveAttribute("placeholder", "What are you shopping for?");
+        await expect(searchInput).toHaveAttribute("placeholder", placeholder);
 
-        await searchInput.fill("Shoes");
+        await searchInput.fill(keyword);
+        await expect(searchInput).toHaveValue(keyword);
 
-        const suggestions = this.page.locator(locators.productSuggestions.suggestions);
+        const suggestions = this.page.locator(locators.list.suggestions);
         await expect(suggestions.first()).toBeVisible();
 
         const suggestedProducts = await suggestions.allTextContents();
@@ -55,14 +42,14 @@ class SearchPage{
           }
     }
 
-    async clearSearch() {
+    async clearSearch(placeholder) {
 
         const clearButton= this.page.locator(locators.buttons.clearButton);
         await clearButton.click();
-        await expect(this.page.locator(locators.input.searchInput)).toHaveAttribute("placeholder", "What are you shopping for?");
+        await expect(this.page.locator(locators.input.searchInput)).toHaveAttribute("placeholder", placeholder);
        
     }    
 }
 
 
-module.exports = {SearchPage};
+export {SearchPage};
