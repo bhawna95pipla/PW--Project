@@ -10,7 +10,7 @@ page.on('dialog', async dialog=> {
     await dialog.accept();
 });
 
-    await page.click("[class*='backToShop']");
+await page.click("[class*='backToShop']");
 
 await page.locator("[class*='sign-in']").click();
 

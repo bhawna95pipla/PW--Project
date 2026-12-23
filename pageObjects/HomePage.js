@@ -16,7 +16,8 @@ const locators = {
     },
 
     navigation: {
-        backToShop: "[class*='backToShop']"
+        backToShop: "[class*='backToShop']",
+        totes     :  "//span[contains(text(),'Totes')]"
     }
 
 };
