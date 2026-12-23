@@ -1,37 +1,60 @@
-import {expect} from '@playwright/test';
+import { expect } from '@playwright/test';
 
 
 const locators = {
 
-navigation : {
-    backToShop : "[class*='backToShop']"
-}
+    input: {
+        searchInput: "[id*='search-input']"
+    },
+
+    list: {
+        suggestions: "li[class*='categories']"
+    },
+
+    buttons: {
+        clearButton: "i[class*='clear']"
+    },
+
+    navigation: {
+        backToShop: "[class*='backToShop']"
+    }
 
 };
 
 
-class HomePage{
+class HomePage {
 
-    constructor(page){
-        this.page= page;
+    constructor(page) {
+        this.page = page;
     }
 
-    async openWebsite(expectedTitle, expectedUrl) {
+    async searchSuggestionAndValidation(placeholder, keyword) {
 
-    this.page.once('dialog', async dialog=> {
-    await expect(dialog.message()).toContain("LANDS' END");
-    await dialog.accept();
-});
-    await this.page.goto("https://www.landsend.com/");
+        const searchInput = this.page.locator(locators.input.searchInput);
+        await expect(searchInput).toHaveAttribute("placeholder", placeholder);
 
-    await this.page.click(locators.navigation.backToShop);
+        await searchInput.fill(keyword);
+        await expect(searchInput).toHaveValue(keyword);
 
-    await expect(this.page).toHaveTitle(expectedTitle);
+        const suggestions = this.page.locator(locators.list.suggestions);
+        await expect(suggestions.first()).toBeVisible();
 
-    await expect (this.page).toHaveURL(expectedUrl)
+        const suggestedProducts = await suggestions.allTextContents();
+        for (let product of suggestedProducts) {
+            console.log(product);
+        }
     }
- 
+
+    async clearSearchAndValidate(placeholder) {
+
+        const clearButton = this.page.locator(locators.buttons.clearButton);
+        await expect(clearButton).toBeEnabled();
+        await clearButton.click();
+        await expect(this.page.locator(locators.input.searchInput)).toHaveAttribute("placeholder", placeholder);
+
+    }
+
 };
 
 
-export {HomePage};
+export { HomePage, locators };
